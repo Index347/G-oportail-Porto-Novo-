@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="description" content="Géoportail du 4ème Arrondissement de Porto-Novo - Gestion foncière et urbaine">
+        
+        <link rel="stylesheet" href="./resources/ol.css">
+        <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+        <link href="resources/photon-geocoder-autocomplete.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
+        <link rel="stylesheet" href="./resources/qgis2web.css">
+        
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+        
+        <style>
+        /* ============================================
+           VARIABLES CSS - THÈME GÉOPORTAIL
+           ============================================ */
+        :root {
+            --primary: #1a5f7a;
+            --primary-dark: #0d3d4d;
+            --primary-light: #2d8cb8;
+            --secondary: #159895;
+            --accent: #57c5b6;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --gray-100: #f5f5f5;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-md: 0 6px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+            --shadow-xl: 0 20px 40px rgba(0,0,0,0.2);
+            --radius-sm: 6px;
+            --radius: 10px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-primary: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-secondary: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-secondary);
+            background: var(--light);
+        }
+
+        /* ============================================
+           HEADER PRINCIPAL
+           ============================================ */
+        .geoportal-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            padding: 0 25px;
+        }
+
+        .header-brand { display: flex; align-items: center; gap: 18px; }
+
+        .header-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(87, 197, 182, 0.4);
+        }
+
+        .header-logo svg { width: 30px; height: 30px; fill: white; }
+
+        .header-title { display: flex; flex-direction: column; }
+
+        .header-title h1 {
+            font-family: var(--font-primary);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--white);
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        .header-title span {
+            font-size: 12px;
+            color: rgba(255,255,255,0.75);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .header-separator {
+            width: 1px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            margin: 0 25px;
+        }
+
+        .header-subtitle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255,255,255,0.9);
+            font-size: 13px;
+        }
+
+        .header-subtitle svg { width: 20px; height: 20px; fill: var(--accent); }
+
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-btn {
+            height: 42px;
+            padding: 0 18px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: var(--radius);
+            color: white;
+            font-family: var(--font-primary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .header-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+        .header-btn.primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+            border: none;
+        }
+
+        /* ============================================
+           CONTENEUR CARTE
+           ============================================ */
+        #map {
+            width: 100%;
+            height: 100%;
+            padding-top: 70px;
+        }
+
+        /* ============================================
+           CONTRÔLES OPENLAYERS
+           ============================================ */
+        .ol-control {
+            background: var(--white) !important;
+            border-radius: var(--radius) !important;
+            box-shadow: var(--shadow-md) !important;
+            border: none !important;
+        }
+
+        .ol-control > * {
+            background-color: var(--white) !important;
+            color: var(--gray-700) !important;
+            font-family: var(--font-primary) !important;
+            font-weight: 500 !important;
+        }
+
+        .ol-control button {
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: var(--radius) !important;
+            transition: var(--transition) !important;
+        }
+
+        .ol-control button:hover {
+            background-color: var(--primary) !important;
+            color: var(--white) !important;
+        }
+
+        .ol-zoom { top: 95px !important; left: 15px !important; }
+        .ol-zoom button { margin: 4px !important; }
+
+        .ol-attribution {
+            bottom: 10px !important;
+            right: 10px !important;
+            background: rgba(255,255,255,0.95) !important;
+            padding: 6px 12px !important;
+            border-radius: var(--radius-sm) !important;
+            font-size: 11px !important;
+        }
+
+        .ol-attribution a { color: var(--primary) !important; }
+
+        .ol-scale-line {
+            background: rgba(26, 95, 122, 0.92) !important;
+            border-radius: var(--radius) !important;
+            padding: 6px 12px !important;
+            bottom: 15px !important;
+            left: 55px !important;
+        }
+
+        .ol-scale-line-inner {
+            border-color: var(--white) !important;
+            color: var(--white) !important;
+            font-family: var(--font-primary) !important;
+            font-size: 11px !important;
+        }
+
+        /* ============================================
+           POPUP PERSONNALISÉ
+           ============================================ */
+        .ol-popup {
+            position: absolute;
+            background: var(--white);
+            box-shadow: var(--shadow-xl);
+            border-radius: var(--radius-lg);
+            min-width: 300px;
+            max-width: 400px;
+            border: none;
+            bottom: 12px;
+            left: -50%;
+            animation: popupIn 0.3s ease;
+        }
+
+        @keyframes popupIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ol-popup:after { border-top-color: var(--white); }
+
+        .ol-popup-closer {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 28px;
+            height: 28px;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            color: var(--gray-600);
+        }
+
+        .ol-popup-closer:hover { background: var(--danger); color: white; }
+        .ol-popup-closer:after { content: '×'; font-size: 18px; }
+
+        #popup-content {
+            padding: 20px;
+            font-family: var(--font-secondary);
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        #popup-content h2 {
+            font-family: var(--font-primary);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin: 0 0 12px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gray-100);
+        }
+
+        #popup-content table { width: 100%; border-collapse: collapse; }
+
+        #popup-content th {
+            text-align: left;
+            padding: 8px 10px;
+            background: var(--gray-100);
+            font-weight: 500;
+            color: var(--gray-600);
+            font-size: 11px;
+            border-radius: var(--radius-sm);
+            width: 40%;
+        }
+
+        #popup-content td {
+            padding: 10px;
+            color: var(--gray-800);
+            font-size: 13px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        /* ============================================
+           LAYER SWITCHER (LÉGENDE OPENLAYERS)
+           ============================================ */
+        .layer-switcher {
+            position: absolute !important;
+            top: 95px !important;
+            right: 15px !important;
+            background: var(--white) !important;
+            border-radius: var(--radius-lg) !important;
+            box-shadow: var(--shadow-lg) !important;
+            border: none !important;
+        }
+
+        .layer-switcher button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+            color: var(--white) !important;
+            width: 46px !important;
+            height: 46px !important;
+            border-radius: var(--radius) !important;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .layer-switcher button:hover {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%) !important;
+        }
+
+        .layer-switcher .panel {
+            padding: 60px 14px 14px 14px !important;
+            background: transparent !important;
+            margin: 0 !important;
+            border: none !important;
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+        }
+
+        .layer-switcher ul { list-style: none; padding: 0; margin: 0; }
+        .layer-switcher input { display: none; }
+
+        .layer-switcher label {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            margin: 5px 0;
+            background: var(--gray-100);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font-primary);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .layer-switcher label::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray-300);
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        .layer-switcher input:checked + label {
+            background: linear-gradient(135deg, rgba(26, 95, 122, 0.1) 0%, rgba(45, 140, 184, 0.1) 100%);
+        }
+
+        .layer-switcher input:checked + label::before {
+            background: var(--primary);
+            border-color: var(--primary);
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .layer-switcher .group > label {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .layer-switcher .group > label::before { display: none; }
+
+        .layer-switcher li.group > ul {
+            margin: 5px 0 5px 8px;
+            padding-left: 8px;
+            border-left: 2px solid var(--gray-200);
+        }
+
+        /* ============================================
+           BOUTONS D'ACTION
+           ============================================ */
+        .action-buttons {
+            position: absolute;
+            top: 95px;
+            right: 60px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .action-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius);
+            background: var(--white);
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--gray-700);
+            transition: var(--transition);
+        }
+
+        .action-btn:hover svg { fill: var(--primary); }
+
+        .action-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -38px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-family: var(--font-primary);
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ============================================
+           PANNEAU DE RECHERCHE
+           ============================================ */
+        .search-panel {
+            position: absolute;
+            top: 95px;
+            left: 15px;
+            width: 320px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            overflow: hidden;
+            font-family: var(--font-primary);
+        }
+
+        .search-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-header svg { width: 20px; height: 20px; fill: currentColor; }
+        .search-header h3 { margin: 0; font-size: 15px; font-weight: 600; }
+
+        .search-body { padding: 16px; }
+
+        .search-input-group { margin-bottom: 12px; }
+
+        .search-input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-family: var(--font-secondary);
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-family: var(--font-secondary);
+            background: white;
+            cursor: pointer;
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            font-family: var(--font-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+
+        .search-results {
+            margin-top: 14px;
+            border-top: 1px solid var(--gray-200);
+            padding-top: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .search-results.show { display: block; }
+
+        .result-item {
+            padding: 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 6px;
+            background: var(--gray-100);
+        }
+
+        .result-item:hover {
+            background: linear-gradient(135deg, rgba(26, 95, 122, 0.1) 0%, rgba(45, 140, 184, 0.1) 100%);
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 14px;
+        }
+
+        .result-subtitle {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-top: 4px;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray-500);
+            font-size: 13px;
+        }
+
+        /* ============================================
+           SÉLECTEUR DE FOND DE CARTE
+           ============================================ */
+        .basemap-selector {
+            position: absolute;
+            top: 150px;
+            right: 15px;
+            z-index: 1000;
+        }
+
+        .basemap-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius);
+            background: var(--white);
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .basemap-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .basemap-btn svg { width: 24px; height: 24px; fill: var(--primary); }
+
+        .basemap-panel {
+            position: absolute;
+            top: 0;
+            right: 55px;
+            width: 200px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 14px;
+            display: none;
+        }
+
+        .basemap-panel.show { display: block; }
+
+        .basemap-panel h4 {
+            font-family: var(--font-primary);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .basemap-option {
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-family: var(--font-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .basemap-option:hover { background: var(--gray-100); }
+        .basemap-option.active { background: linear-gradient(135deg, rgba(26, 95, 122, 0.15) 0%, rgba(45, 140, 184, 0.15) 100%); }
+        .basemap-option.active::before { content: '✓'; color: var(--primary); font-weight: bold; }
+
+        /* ============================================
+           COORDONNÉES
+           ============================================ */
+        .coordinates-bar {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(26, 95, 122, 0.92);
+            color: white;
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            font-family: var(--font-primary);
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+        }
+
+        .coordinates-bar svg { width: 14px; height: 14px; fill: var(--accent); }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 768px) {
+            .geoportal-header { height: 60px; padding: 0 15px; }
+            .header-title h1 { font-size: 15px; }
+            .header-subtitle, .header-separator { display: none; }
+            .header-btn span { display: none; }
+            #map { padding-top: 60px; }
+            .ol-zoom, .layer-switcher, .action-buttons { top: 80px !important; }
+            .search-panel { top: 80px; width: 280px; left: 10px; }
+            .search-panel.show { display: block; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--gray-100); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: var(--gray-400); border-radius: 3px; }
+        </style>
+        
+        <title>Géoportail du 4ème Arrondissement de Porto-Novo</title>
+    </head>
+    <body>
+        <!-- HEADER -->
+        <header class="geoportal-header">
+            <div class="header-brand">
+                <div class="header-logo">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                </div>
+                <div class="header-title">
+                    <h1>Géoportail du 4ème Arrondissement</h1>
+                    <span>Commune de Porto-Novo - République du Bénin</span>
+                </div>
+            </div>
+            <div class="header-separator"></div>
+            <div class="header-subtitle">
+                <svg viewBox="0 0 24 24"><path d="M12 2l-5.5 9h11z"/></svg>
+                Gestion Foncière & Urbaine
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="toggleFullscreen()">
+                    <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                    <span>Plein écran</span>
+                </button>
+                <button class="header-btn" onclick="resetView()">
+                    <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+                    <span>Réinitialiser</span>
+                </button>
+                <button class="header-btn primary" onclick="showHelp()">
+                    <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+                    <span>Aide</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CARTE -->
+        <div id="map">
+            <div id="popup" class="ol-popup">
+                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+                <div id="popup-content"></div>
+            </div>
+        </div>
+
+        <!-- PANNEAU DE RECHERCHE -->
+        <div class="search-panel" id="search-panel">
+            <div class="search-header">
+                <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                <h3>Recherche de parcelle</h3>
+            </div>
+            <div class="search-body">
+                <div class="search-input-group">
+                    <label>Rechercher par :</label>
+                    <select class="search-select" id="search-type">
+                        <option value="numero">Numéro de parcelle</option>
+                        <option value="id">ID de la parcelle</option>
+                        <option value="proprietaire">Propriétaire</option>
+                    </select>
+                </div>
+                <div class="search-input-group">
+                    <label>Valeur :</label>
+                    <input type="text" class="search-input" id="search-value" placeholder="Entrez votre recherche...">
+                </div>
+                <button class="search-btn" onclick="performSearch()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    Rechercher
+                </button>
+                <div class="search-results" id="search-results"></div>
+            </div>
+        </div>
+
+        <!-- BOUTONS D'ACTION -->
+        <div class="action-buttons">
+            <button class="action-btn" data-tooltip="Imprimer" onclick="togglePrint()">
+                <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+            </button>
+            <button class="action-btn" data-tooltip="Exporter" onclick="toggleExport()">
+                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            </button>
+        </div>
+
+        <!-- SÉLECTEUR DE FOND DE CARTE -->
+        <div class="basemap-selector">
+            <button class="basemap-btn" onclick="toggleBasemapPanel()">
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </button>
+            <div class="basemap-panel" id="basemap-panel">
+                <h4>Fonds de carte</h4>
+                <div class="basemap-option active" onclick="changeBasemap('osm')">OpenStreetMap</div>
+                <div class="basemap-option" onclick="changeBasemap('osm-bw')">Noir & Blanc</div>
+                <div class="basemap-option" onclick="changeBasemap('topo')">Topographique</div>
+                <div class="basemap-option" onclick="changeBasemap('satellite')">Satellite</div>
+                <div class="basemap-option" onclick="changeBasemap('positron')">Positron</div>
+                <div class="basemap-option" onclick="changeBasemap('dark')">Dark Matter</div>
+            </div>
+        </div>
+
+        <!-- COORDONNÉES -->
+        <div class="coordinates-bar">
+            <span>
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                <span id="coord-display">X: --- Y: ---</span>
+            </span>
+            <span>
+                <svg viewBox="0 0 24 24"><path d="M12 2l-5.5 9h11z"/></svg>
+                <span id="zoom-display">Zoom: --</span>
+            </span>
+        </div>
+
+        <!-- SCRIPTS -->
+        <script src="resources/qgis2web_expressions.js"></script>
+        <script src="resources/proj4.js"></script>
+        <script>proj4.defs('EPSG:32631','+proj=utm +zone=31 +datum=WGS84 +units=m +no_defs');</script>
+        <script src="./resources/functions.js"></script>
+        <script src="./resources/ol.js"></script>
+        <script src="./resources/ol-layerswitcher.js"></script>
+        <script src="resources/photon-geocoder-autocomplete.min.js"></script>
+        
+        <!-- Couches et styles QGIS2Web -->
+        <script src="layers/Limitedarrondissement_1.js"></script>
+        <script src="layers/Parcelle_2.js"></script>
+        <script src="layers/Piste_3.js"></script>
+        <script src="layers/Route_4.js"></script>
+        <script src="layers/Restaurant_5.js"></script>
+        <script src="layers/Equipement_6.js"></script>
+        <script src="layers/Pointdeau_7.js"></script>
+        <script src="layers/Hpital_8.js"></script>
+        <script src="layers/Ecole_9.js"></script>
+        
+        <script src="styles/Limitedarrondissement_1_style.js"></script>
+        <script src="styles/Parcelle_2_style.js"></script>
+        <script src="styles/Piste_3_style.js"></script>
+        <script src="styles/Route_4_style.js"></script>
+        <script src="styles/Restaurant_5_style.js"></script>
+        <script src="styles/Equipement_6_style.js"></script>
+        <script src="styles/Pointdeau_7_style.js"></script>
+        <script src="styles/Hpital_8_style.js"></script>
+        <script src="styles/Ecole_9_style.js"></script>
+        
+        <script src="./layers/layers.js" type="text/javascript"></script>
+        <script src="./resources/Autolinker.min.js"></script>
+        <script src="./resources/qgis2web.js"></script>
+
+        <!-- MODULES FONCTIONNELS -->
+        <script>
+        // Variables globales
+        var map, searchHighlight, selectInteraction;
+        var basemapLayers = {};
+        var currentBasemap = 'osm';
+        var printModule, exportModule, detailsModule;
+
+        // ========================================
+        // FONDS DE CARTE
+        // ========================================
+        function initBasemaps() {
+            basemapLayers['osm'] = new ol.layer.Tile({
+                source: new ol.source.XYZ({
+                    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    crossOrigin: 'anonymous'
+                }),
+                type: 'base', visible: true, zIndex: 0
+            });
+            basemapLayers['osm-bw'] = new ol.layer.Tile({
+                source: new ol.source.XYZ({
+                    url: 'https://tiles.wmflabs.org/bw-mapnik/{z}/{x}/{y}.png',
+                    crossOrigin: 'anonymous'
+                }),
+                type: 'base', visible: false, zIndex: 0
+            });
+            basemapLayers['topo'] = new ol.layer.Tile({
+                source: new ol.source.XYZ({
+                    url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+                    crossOrigin: 'anonymous'
+                }),
+                type: 'base', visible: false, zIndex: 0
+            });
+            basemapLayers['satellite'] = new ol.layer.Tile({
+                source: new ol.source.XYZ({
+                    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                    crossOrigin: 'anonymous'
+                }),
+                type: 'base', visible: false, zIndex: 0
+            });
+            basemapLayers['positron'] = new ol.layer.Tile({
+                source: new ol.source.XYZ({
+                    url: 'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+                    crossOrigin: 'anonymous'
+                }),
+                type: 'base', visible: false, zIndex: 0
+            });
+            basemapLayers['dark'] = new ol.layer.Tile({
+                source: new ol.source.XYZ({
+                    url: 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+                    crossOrigin: 'anonymous'
+                }),
+                type: 'base', visible: false, zIndex: 0
+            });
+            
+            Object.values(basemapLayers).forEach(l => map.addLayer(l));
+        }
+
+        function changeBasemap(id) {
+            Object.keys(basemapLayers).forEach(k => basemapLayers[k].setVisible(false));
+            if (basemapLayers[id]) basemapLayers[id].setVisible(true);
+            currentBasemap = id;
+            
+            document.querySelectorAll('.basemap-option').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('basemap-panel').classList.remove('show');
+        }
+
+        function toggleBasemapPanel() {
+            document.getElementById('basemap-panel').classList.toggle('show');
+        }
+
+        // ========================================
+        // RECHERCHE PAR ID, NUMÉRO, PROPRIÉTAIRE
+        // ========================================
+        function performSearch() {
+            var type = document.getElementById('search-type').value;
+            var value = document.getElementById('search-value').value.trim().toLowerCase();
+            var resultsDiv = document.getElementById('search-results');
+            
+            if (!value) {
+                resultsDiv.innerHTML = '<div class="no-result">Entrez une valeur de recherche</div>';
+                resultsDiv.classList.add('show');
+                return;
+            }
+
+            if (!lyr_Parcelle_2 || !lyr_Parcelle_2.getSource()) {
+                resultsDiv.innerHTML = '<div class="no-result">Couche parcelle non disponible</div>';
+                resultsDiv.classList.add('show');
+                return;
+            }
+
+            var results = [];
+            var features = lyr_Parcelle_2.getSource().getFeatures();
+            
+            features.forEach(f => {
+                var match = false;
+                var displayValue = '';
+                
+                if (type === 'numero') {
+                    var num = (f.get('Numero') || f.get('ID') || '').toString().toLowerCase();
+                    if (num.includes(value)) {
+                        match = true;
+                        displayValue = f.get('Numero') || f.get('ID') || 'N/A';
+                    }
+                } else if (type === 'id') {
+                    var id = (f.getId() || f.get('FID') || f.get('ID') || '').toString().toLowerCase();
+                    if (id.includes(value)) {
+                        match = true;
+                        displayValue = f.getId() || f.get('ID') || 'N/A';
+                    }
+                } else if (type === 'proprietaire') {
+                    var prop = (f.get('Proprietai') || f.get('Proprietaire') || '').toString().toLowerCase();
+                    if (prop.includes(value)) {
+                        match = true;
+                        displayValue = f.get('Proprietai') || 'N/A';
+                    }
+                }
+                
+                if (match) {
+                    results.push({
+                        feature: f,
+                        display: displayValue,
+                        numero: f.get('Numero') || f.get('ID') || 'N/A',
+                        proprietaire: f.get('Proprietai') || 'N/A',
+                        superficie: f.get('Superficie') || 0
+                    });
+                }
+            });
+
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<div class="no-result">Aucune parcelle trouvée</div>';
+            } else {
+                resultsDiv.innerHTML = results.slice(0, 20).map((r, i) => 
+                    '<div class="result-item" onclick="selectSearchResult(' + i + ')">' +
+                    '<div class="result-title">Parcelle N° ' + r.numero + '</div>' +
+                    '<div class="result-subtitle">Prop: ' + r.proprietaire + ' | ' + formatArea(r.superficie) + '</div>' +
+                    '</div>'
+                ).join('');
+                window.searchResults = results;
+            }
+            
+            resultsDiv.classList.add('show');
+        }
+
+        function selectSearchResult(index) {
+            var result = window.searchResults[index];
+            if (!result) return;
+            
+            var feature = result.feature;
+            var geom = feature.getGeometry();
+            
+            // Supprimer l'ancien highlight
+            if (searchHighlight) {
+                map.removeLayer(searchHighlight);
+            }
+            
+            // Créer le highlight
+            searchHighlight = new ol.layer.Vector({
+                source: new ol.source.Vector({ features: [feature.clone()] }),
+                style: new ol.style.Style({
+                    fill: new ol.style.Fill({ color: 'rgba(26, 95, 122, 0.3)' }),
+                    stroke: new ol.style.Stroke({ color: '#1a5f7a', width: 3 })
+                }),
+                zIndex: 100
+            });
+            map.addLayer(searchHighlight);
+            
+            // Zoom sur la parcelle
+            if (geom) {
+                map.getView().fit(geom.getExtent(), {
+                    size: map.getSize(),
+                    padding: [50, 50, 50, 50],
+                    duration: 500
+                });
+            }
+            
+            // Afficher les détails
+            showFeatureDetails(feature);
+        }
+
+        // ========================================
+        // DÉTAILS DE PARCELLE
+        // ========================================
+        function showFeatureDetails(feature) {
+            var props = feature.getProperties();
+            delete props.geometry;
+            
+            var html = '<h2>Détails de la parcelle</h2><table>';
+            for (var key in props) {
+                if (props[key] !== null && props[key] !== undefined && props[key] !== '') {
+                    html += '<tr><th>' + key + '</th><td>' + props[key] + '</td></tr>';
+                }
+            }
+            html += '</table>';
+            
+            document.getElementById('popup-content').innerHTML = html;
+            
+            var coord = feature.getGeometry() ? ol.extent.getCenter(feature.getGeometry().getExtent()) : map.getView().getCenter();
+            popupOverlay.setPosition(coord);
+        }
+
+        // ========================================
+        // INTERACTIONS CARTE
+        // ========================================
+        function setupInteractions() {
+            // Sélection au clic
+            selectInteraction = new ol.interaction.Select({
+                layers: [lyr_Parcelle_2],
+                style: new ol.style.Style({
+                    fill: new ol.style.Fill({ color: 'rgba(26, 95, 122, 0.4)' }),
+                    stroke: new ol.style.Stroke({ color: '#1a5f7a', width: 3 })
+                })
+            });
+            map.addInteraction(selectInteraction);
+            
+            selectInteraction.on('select', function(e) {
+                if (e.selected.length > 0) {
+                    showFeatureDetails(e.selected[0]);
+                }
+            });
+
+            // Coordonnées en temps réel
+            map.on('pointermove', function(e) {
+                if (!e.dragging) {
+                    updateCoords(e.coordinate);
+                }
+            });
+            
+            map.getView().on('change:resolution', updateCoords);
+        }
+
+        function updateCoords(coord) {
+            if (coord) {
+                document.getElementById('coord-display').textContent = 
+                    'X: ' + coord[0].toFixed(0) + ' Y: ' + coord[1].toFixed(0);
+            }
+            document.getElementById('zoom-display').textContent = 
+                'Zoom: ' + map.getView().getZoom().toFixed(1);
+        }
+
+        // ========================================
+        // UTILITAIRES
+        // ========================================
+        function formatArea(area) {
+            if (!area || area <= 0) return 'N/A';
+            if (area >= 10000) return (area/10000).toFixed(2) + ' ha';
+            if (area >= 100) return (area/100).toFixed(2) + ' a';
+            return area.toFixed(0) + ' m²';
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+
+        function resetView() {
+            map.getView().animate({
+                center: ol.proj.fromLonLat([2.63, 6.5]),
+                zoom: 14,
+                duration: 800
+            });
+        }
+
+        function showHelp() {
+            alert('Géoportail du 4ème Arrondissement de Porto-Novo\n\n' +
+                  '🔍 Recherche: Par numéro, ID ou propriétaire\n' +
+                  '🗺️ Navigation: Clic pour sélectionner, molette pour zoomer\n' +
+                  '📄 Impression et export disponibles');
+        }
+
+        function togglePrint() { alert('Module impression - à implémenter'); }
+        function toggleExport() { alert('Module export - à implémenter'); }
+
+        // ========================================
+        // INITIALISATION
+        // ========================================
+        function waitForMap() {
+            if (typeof map !== 'undefined' && map && map.getView()) {
+                console.log('[Init] Carte prête');
+                initBasemaps();
+                setupInteractions();
+                
+                // Créer overlay popup
+                window.popupOverlay = new ol.Overlay({
+                    element: document.getElementById('popup'),
+                    autoPan: true,
+                    autoPanAnimation: { duration: 250 }
+                });
+                map.addOverlay(popupOverlay);
+                
+                // Fermer popup
+                document.getElementById('popup-closer').onclick = function() {
+                    popupOverlay.setPosition(undefined);
+                    return false;
+                };
+                
+            } else {
+                setTimeout(waitForMap, 100);
+            }
+        }
+
+        // Démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(waitForMap, 300);
+        });
+
+        // Fermer panels en cliquant ailleurs
+        document.addEventListener('click', function(e) {
+            var basemapPanel = document.getElementById('basemap-panel');
+            var basemapBtn = document.querySelector('.basemap-btn');
+            if (!basemapPanel.contains(e.target) && !basemapBtn.contains(e.target)) {
+                basemapPanel.classList.remove('show');
+            }
+        });
+
+        // Recherche sur Enter
+        document.getElementById('search-value').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') performSearch();
+        });
+        </script>
+    </body>
+</html>
